@@ -4,25 +4,26 @@ import { NextResponse } from 'next/server';
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-        const { validOrders } = body;
+
+        // 💡 修复点：明确告诉 TypeScript，validOrders 是一个数组
+        const { validOrders }: { validOrders: any[] } = body;
 
         let successCount = 0;
 
-        // 遍历插入数据（实际生产中建议用批量插入，考试用循环插入即可满足需求）
         for (const order of validOrders) {
             await sql`
-        INSERT INTO orders (
-          external_code, sender_name, sender_phone, sender_address, 
-          receiver_name, receiver_phone, receiver_address, 
-          weight, quantity, temp_zone, note
-        )
-        VALUES (
-          ${order.external_code || null}, ${order.sender_name}, ${order.sender_phone}, ${order.sender_address}, 
-          ${order.receiver_name}, ${order.receiver_phone}, ${order.receiver_address}, 
-          ${order.weight}, ${order.quantity}, ${order.temp_zone}, ${order.note || null}
-        )
-        ON CONFLICT (external_code) DO NOTHING;
-      `;
+                INSERT INTO orders (
+                    external_code, sender_name, sender_phone, sender_address,
+                    receiver_name, receiver_phone, receiver_address,
+                    weight, quantity, temp_zone, note
+                )
+                VALUES (
+                           ${order.external_code || null}, ${order.sender_name}, ${order.sender_phone}, ${order.sender_address},
+                           ${order.receiver_name}, ${order.receiver_phone}, ${order.receiver_address},
+                           ${order.weight}, ${order.quantity}, ${order.temp_zone}, ${order.note || null}
+                       )
+                    ON CONFLICT (external_code) DO NOTHING;
+            `;
             successCount++;
         }
 
