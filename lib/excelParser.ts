@@ -1,3 +1,4 @@
+// @ts-ignore
 import * as XLSX from 'xlsx';
 
 // 字段同义词词典 (支持中英文、各种别名)
